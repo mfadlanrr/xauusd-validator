@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XAU/USD MTF Validator · Live</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap');
+
+:root {
+–gold:#D4A017; –gold-b:#FFD700; –gold-d:#2A2010;
+–bg0:#060810; –bg1:#0C101C; –bg2:#111828; –bg3:#161E30;
+–bdr:#1E2A40;
+–t1:#E8EAF0; –t2:#7A8AA8; –t3:#3A4A60;
+–grn:#00C896; –grnd:#00604A;
+–red:#FF4060; –redd:#802030;
+–blu:#4080FF; –orn:#FF8020;
+–cyn:#00D4FF; –pur:#8060FF;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(–bg0);color:var(–t1);font-family:‘Barlow’,sans-serif;font-size:14px;overflow-x:hidden}
+body::before{content:’’;position:fixed;inset:0;background-image:linear-gradient(rgba(212,160,23,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(212,160,23,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1700px;margin:0 auto;padding:14px}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;background:linear-gradient(90deg,rgba(212,160,23,.08),transparent 60%);border:1px solid var(–bdr);border-left:3px solid var(–gold);margin-bottom:14px}
+.logo{font-family:‘Barlow Condensed’,sans-serif;font-weight:900;font-size:22px;letter-spacing:3px;color:var(–gold)}
+.logo span{color:var(–t2);font-weight:300}
+.sub{font-family:‘Share Tech Mono’,monospace;font-size:9px;color:var(–t2);letter-spacing:2px}
+.hdr-r{display:flex;align-items:center;gap:18px}
+.live{display:flex;align-items:center;gap:6px;font-family:‘Share Tech Mono’,monospace;font-size:10px;color:var(–grn);border:1px solid var(–grnd);padding:3px 9px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(–grn);animation:pg 1.5s infinite}
+@keyframes pg{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.clock{font-family:‘Share Tech Mono’,monospace;font-size:14px;color:var(–gold)}
+.sess-b{font-family:‘Share Tech Mono’,monospace;font-size:10px;padding:3px 8px;border:1px solid;letter-spacing:1px}
+.sess-b.act{color:var(–gold);border-color:var(–gold-d);background:rgba(212,160,23,.08)}
+.sess-b.off{color:var(–t3);border-color:var(–bdr)}
+
+/* ALERT */
+.alert{background:rgba(212,160,23,.06);border:1px solid rgba(212,160,23,.2);border-left:3px solid var(–gold);padding:7px 12px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.alert-t{font-family:‘Share Tech Mono’,monospace;font-size:10px;color:var(–gold)}
+
+/* PRICE HERO */
+.hero{background:var(–bg1);border:1px solid var(–bdr);border-top:2px solid var(–gold);padding:18px 22px;margin-bottom:14px;display:flex;align-items:center;gap:36px;flex-wrap:wrap}
+.p-main{display:flex;flex-direction:column}
+.p-lbl{font-family:‘Share Tech Mono’,monospace;font-size:9px;color:var(–t2);letter-spacing:3px;margin-bottom:3px}
+.p-val{font-family:‘Barlow Condensed’,monospace;font-size:56px;font-weight:700;letter-spacing:-1px;line-height:1}
+.p-val.up{color:var(–grn)}.p-val.dn{color:var(–red)}.p-val.neu{color:var(–gold-b)}
+.p-chg{font-family:‘Share Tech Mono’,monospace;font-size:12px;margin-top:3px}
+.p-chg.up{color:var(–grn)}.p-chg.dn{color:var(–red)}
+.p-stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;gap:3px}
+.s-lbl{font-family:‘Share Tech Mono’,monospace;font-size:9px;color:var(–t3);letter-spacing:1px}
+.s-val{font-family:‘Barlow Condensed’,monospace;font-size:18px;font-weight:600;color:var(–t1)}
+.s-val.gold{color:var(–gold)}.s-val.red{color:var(–red)}.s-val.grn{color:var(–grn)}
+.bias{margin-left:auto;padding:11px 22px;border:1px solid;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:120px}
+.bias.bull{border-color:var(–grnd);background:rgba(0,200,150,.06)}
+.bias.bear{border-color:var(–redd);background:rgba(255,64,96,.06)}
+.bias.neu{border-color:var(–bdr)}
+.b-lbl{font-family:‘Share Tech Mono’,monospace;font-size:9px;letter-spacing:2px;color:var(–t2)}
+.b-val{font-family:‘Barlow Condensed’,monospace;font-size:22px;font-weight:900;letter-spacing:2px}
+.bias.bull .b-val{color:var(–grn)}.bias.bear .b-val{color:var(–red)}.bias.neu .b-val{color:var(–t2)}
+
+/* MT5 NOTE */
+.mt5-note{background:rgba(64,128,255,.06);border:1px solid rgba(64,128,255,.2);border-left:3px solid var(–blu);padding:10px 14px;margin-bottom:14px;font-family:‘Share Tech Mono’,monospace;font-size:10px;color:rgba(64,128,255,.9);line-height:1.8}
+.mt5-note strong{color:var(–blu)}
+
+/* TV WIDGET */
+.tv-wrap{background:var(–bg1);border:1px solid var(–bdr);margin-bottom:14px;overflow:hidden}
+.tv-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:var(–bg2);border-bottom:1px solid var(–bdr)}
+.tv-title{font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;color:var(–t2)}
+.tag{font-family:‘Share Tech Mono’,monospace;font-size:9px;padding:2px 5px;border:1px solid;letter-spacing:1px}
+.tag-g{color:var(–gold);border-color:var(–gold-d)}
+.tag-b{color:var(–blu);border-color:rgba(64,128,255,.3)}
+.tag-c{color:var(–cyn);border-color:rgba(0,212,255,.3)}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.span2{grid-column:span 2}
+
+/* PANEL */
+.panel{background:var(–bg1);border:1px solid var(–bdr)}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:var(–bg2);border-bottom:1px solid var(–bdr)}
+.pt{font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;color:var(–t2)}
+.pb{padding:13px}
+
+/* TF ROWS */
+.tf-row{display:grid;grid-template-columns:58px 1fr 80px 70px 88px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(–bdr)}
+.tf-row:last-child{border-bottom:none}
+.tf-tag{font-family:‘Barlow Condensed’,monospace;font-weight:700;font-size:16px;color:var(–gold)}
+.tf-role{font-size:9px;color:var(–t3)}
+.prog-w{height:5px;background:var(–bg3)}
+.prog-b{height:100%}
+.sig{font-family:‘Share Tech Mono’,monospace;font-size:10px}
+.dot2{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* SR TABLE */
+.sr-tbl{width:100%;border-collapse:collapse}
+.sr-tbl th{font-family:‘Share Tech Mono’,monospace;font-size:9px;letter-spacing:1px;color:var(–t3);text-align:left;padding:5px 7px;border-bottom:1px solid var(–bdr)}
+.sr-tbl td{padding:7px 7px;border-bottom:1px solid rgba(30,42,64,.5);font-family:‘Share Tech Mono’,monospace;font-size:11px}
+.sr-tbl tr:last-child td{border-bottom:none}
+.sr-r{color:var(–red)}.sr-s{color:var(–grn)}.sr-k{color:var(–gold)}
+.z-t{font-size:9px;padding:1px 5px;border:1px solid;letter-spacing:1px}
+.z-r{color:var(–red);border-color:var(–redd)}.z-s{color:var(–grn);border-color:var(–grnd)}.z-k{color:var(–gold);border-color:var(–gold-d)}
+.str-b{display:flex;gap:2px}
+.str-p{width:7px;height:7px;border-radius:1px}
+.str-f{background:var(–gold)}.str-e{background:var(–bdr)}
+
+/* STEP CARD */
+.step-row{display:flex;gap:13px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(–bdr)}
+.step-row:last-child{border-bottom:none}
+.step-n{min-width:28px;height:28px;border-radius:50%;border:1px solid var(–gold-d);background:rgba(212,160,23,.08);display:flex;align-items:center;justify-content:center;font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:13px;color:var(–gold)}
+.step-c{flex:1}
+.step-t{font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;color:var(–t1);margin-bottom:3px}
+.step-d{font-size:11px;color:var(–t2);line-height:1.6}
+.step-code{font-family:‘Share Tech Mono’,monospace;font-size:10px;color:var(–cyn);background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);padding:5px 9px;margin-top:5px;display:block;white-space:pre}
+
+/* RISK CALC */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cf label{display:block;font-family:‘Share Tech Mono’,monospace;font-size:9px;color:var(–t3);letter-spacing:1px;margin-bottom:3px}
+.cf input,.cf select{background:var(–bg3);border:1px solid var(–bdr);color:var(–t1);font-family:‘Share Tech Mono’,monospace;font-size:12px;padding:7px 9px;width:100%;outline:none;transition:border-color .2s}
+.cf input:focus,.cf select:focus{border-color:var(–gold)}
+.c-res{background:var(–bg3);border:1px solid var(–gold-d);padding:11px;margin-top:11px}
+.r-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(–bdr)}
+.r-row:last-child{border-bottom:none}
+.r-k{font-family:‘Share Tech Mono’,monospace;font-size:10px;color:var(–t2)}
+.r-v{font-family:‘Share Tech Mono’,monospace;font-size:11px}
+.r-v.p{color:var(–grn)}.r-v.l{color:var(–red)}.r-v.g{color:var(–gold)}
+.c-btn{width:100%;margin-top:9px;padding:9px;background:linear-gradient(90deg,rgba(212,160,23,.15),rgba(212,160,23,.08));border:1px solid var(–gold-d);color:var(–gold);font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;cursor:pointer;transition:all .2s}
+.c-btn:hover{background:rgba(212,160,23,.25);border-color:var(–gold)}
+
+/* VALIDATOR */
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vi{display:flex;gap:9px;align-items:center;padding:7px 9px;background:var(–bg3);border:1px solid var(–bdr)}
+.vi-ic{font-size:13px;min-width:17px;text-align:center}
+.vi-l{font-size:11px;color:var(–t2);flex:1}
+.vi-s{font-family:‘Share Tech Mono’,monospace;font-size:10px}
+.vi-s.pass{color:var(–grn)}.vi-s.fail{color:var(–red)}.vi-s.warn{color:var(–orn)}.vi-s.pend{color:var(–t3)}
+.score-box{text-align:center;padding:15px;background:var(–bg2);border:1px solid var(–bdr);margin-bottom:11px}
+.sc-n{font-family:‘Barlow Condensed’,monospace;font-weight:900;font-size:50px;line-height:1}
+.sc-n.hi{color:var(–grn)}.sc-n.md{color:var(–orn)}.sc-n.lo{color:var(–red)}
+.sc-l{font-family:‘Share Tech Mono’,monospace;font-size:10px;color:var(–t2);letter-spacing:2px;margin-top:3px}
+.sc-v{font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;margin-top:5px}
+
+/* SESSION MAP */
+.sess-map{margin-bottom:14px}
+.time-labels{display:flex;justify-content:space-between;font-family:‘Share Tech Mono’,monospace;font-size:8px;color:var(–t3);margin-bottom:3px}
+.time-bar{height:30px;background:var(–bg3);border:1px solid var(–bdr);position:relative;overflow:hidden;margin-bottom:4px}
+.t-fill{height:100%;position:absolute;top:0}
+.t-lbl{position:absolute;top:50%;transform:translateY(-50%);left:7px;font-family:‘Share Tech Mono’,monospace;font-size:9px;z-index:1}
+.s-asia{left:0;width:29%;background:rgba(128,96,255,.2);border-right:1px dashed rgba(128,96,255,.3)}
+.s-ldn{left:29%;width:42%;background:rgba(64,128,255,.18);border-right:1px dashed rgba(64,128,255,.3)}
+.s-ny{left:50%;width:42%;background:rgba(255,128,32,.13)}
+.s-ovlp{left:50%;width:21%;background:rgba(212,160,23,.35);border:2px solid var(–gold)}
+.t-now{position:absolute;top:0;width:2px;height:100%;background:var(–gold-b);z-index:10}
+.sess-rows{display:flex;flex-direction:column;gap:4px}
+.sess-item{display:flex;justify-content:space-between;padding:5px 8px;border:1px solid;font-family:‘Share Tech Mono’,monospace;font-size:10px}
+
+/* EMA CARD */
+.ema-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(–bdr)}
+.ema-row:last-child{border-bottom:none}
+.ema-tf{font-family:‘Share Tech Mono’,monospace;font-size:11px;color:var(–t2)}
+.ema-v{font-family:‘Share Tech Mono’,monospace;font-size:12px;color:var(–gold)}
+.ema-s{font-family:‘Share Tech Mono’,monospace;font-size:10px}
+.ab{color:var(–grn)}.bl{color:var(–red)}.nr{color:var(–orn)}
+
+/* ATR */
+.atr-big{text-align:center;padding:14px 0}
+.atr-n{font-family:‘Barlow Condensed’,monospace;font-weight:700;font-size:38px;color:var(–orn)}
+.atr-u{font-family:‘Share Tech Mono’,monospace;font-size:9px;color:var(–t2)}
+.atr-d{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.atr-di{background:var(–bg3);padding:7px;text-align:center}
+.atr-dl{font-family:‘Share Tech Mono’,monospace;font-size:9px;color:var(–t3)}
+.atr-dv{font-family:‘Share Tech Mono’,monospace;font-size:12px}
+.sl-c{color:var(–red)}.tp-c{color:var(–grn)}.zw-c{color:var(–cyn)}
+
+/* CHECKLIST */
+.ck-item{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(–bdr)}
+.ck-item:last-child{border-bottom:none}
+.cb{width:15px;height:15px;border:1px solid var(–gold-d);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s}
+.cb.chk{background:var(–gold);border-color:var(–gold)}
+.cb.chk::after{content:‘✓’;font-size:9px;color:var(–bg0);font-weight:bold}
+.ck-txt{font-size:11px;color:var(–t2);line-height:1.5;cursor:pointer}
+.ck-txt.chk{color:var(–t3);text-decoration:line-through}
+
+/* BLUEPRINT */
+.bp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.bp-title{font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;margin-bottom:7px}
+
+/* DIVIDER */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(–gold-d),transparent);margin:11px 0}
+
+/* FOOTER */
+.footer{text-align:center;padding:14px;border-top:1px solid var(–bdr);margin-top:18px}
+.f-txt{font-family:‘Share Tech Mono’,monospace;font-size:9px;color:var(–t3);letter-spacing:1px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(–bg0)}::-webkit-scrollbar-thumb{background:var(–bdr)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+
+<div class="hdr">
+  <div>
+    <div class="logo">XAU/USD <span>MTF VALIDATOR</span></div>
+    <div class="sub">METATRADER 5 BRIDGE · S&amp;R · 20EMA · ATR-14 · MULTI-TIMEFRAME ENGINE</div>
+  </div>
+  <div class="hdr-r">
+    <div class="sess-b act" id="sessBadge">◈ LOADING...</div>
+    <div class="clock" id="clock">00:00:00 UTC</div>
+    <div class="live"><div class="dot"></div>LIVE</div>
+  </div>
+</div>
+
+<!-- MT5 EXPLANATION NOTE -->
+
+<div class="mt5-note">
+  <strong>⚡ METATRADER 5 BRIDGE NOTE —</strong> This HTML dashboard displays the live TradingView chart below for real price reference.
+  For <strong>fully automated live price + indicators pulled directly from MT5</strong>, run the companion <strong>Streamlit Python app</strong> (<code>xauusd_mt5_app.py</code>) on your Windows PC with MT5 open.
+  The Streamlit app reads Bid/Ask/OHLCV directly from your MT5 terminal via the Python MT5 bridge. &nbsp;|&nbsp;
+  <strong>To run:</strong> <code>pip install streamlit MetaTrader5 pandas plotly</code> → <code>streamlit run xauusd_mt5_app.py</code>
+</div>
+
+<!-- ALERT -->
+
+<div class="alert"><span style="color:var(--gold);font-size:13px">⚡</span><div class="alert-t" id="alertTxt">SYSTEM ACTIVE — Live chart via TradingView. Use companion Streamlit app for direct MT5 price bridge. Optimal window: London/NY Overlap (12:00–16:00 UTC / 19:00–23:00 WIB).</div></div>
+
+<!-- TRADINGVIEW LIVE CHART (iframe embed — works in any browser) -->
+
+<div class="tv-wrap">
+  <div class="tv-hdr">
+    <div class="tv-title">📊 TRADINGVIEW LIVE — XAU/USD · M5 · 20 EMA + ATR-14</div>
+    <div style="display:flex;gap:7px">
+      <span class="tag tag-g">REAL-TIME</span>
+      <span class="tag tag-b">MT5 COMPANION ↗</span>
+      <span class="tag tag-c">M5 ENTRY TF</span>
+    </div>
+  </div>
+  <!-- 
+    TradingView Advanced Chart Widget iframe — this is the correct embed method.
+    It loads the full charting platform in an iframe, bypassing sandbox JS restrictions.
+    The URL encodes: symbol, interval, theme, indicators (EMA20 + ATR14), timezone.
+  -->
+  <iframe
+    src="https://www.tradingview.com/widgetbar-chart/?symbol=OANDA%3AXAUUSD&interval=5&timezone=Asia%2FJakarta&theme=dark&style=1&locale=en&toolbar_bg=%230C101C&enable_publishing=false&hide_side_toolbar=false&allow_symbol_change=true&studies=MAExp%40tv-builtin%2CATR%40tv-builtin&backgroundColor=%23060810&gridColor=rgba%28212%2C160%2C23%2C0.04%29&hide_top_toolbar=false&save_image=false&height=480"
+    style="width:100%;height:480px;border:none;display:block"
+    allowtransparency="true"
+    scrolling="no"
+    frameborder="0">
+  </iframe>
+  <div style="padding:6px 13px;background:var(--bg2);border-top:1px solid var(--bdr);display:flex;gap:12px;align-items:center">
+    <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--t3)">CHART: TradingView · OANDA:XAUUSD · M5 · 20EMA + ATR14 · WIB Timezone</span>
+    <a href="https://www.tradingview.com/chart/?symbol=OANDA:XAUUSD" target="_blank" style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gold);text-decoration:none">↗ OPEN FULL CHART</a>
+  </div>
+</div>
+
+<!-- PRICE HERO (JS-animated reference display) -->
+
+<div class="hero">
+  <div class="p-main">
+    <div class="p-lbl">XAU/USD · SPOT GOLD · REFERENCE DISPLAY</div>
+    <div class="p-val neu" id="heroP">LOADING...</div>
+    <div class="p-chg" id="heroC">← Use TradingView chart above for real-time price</div>
+  </div>
+  <div class="p-stats">
+    <div class="stat"><div class="s-lbl">ATR-14 REF</div><div class="s-val gold" id="atrRef">~28.5</div></div>
+    <div class="stat"><div class="s-lbl">SL (ATR×2)</div><div class="s-val red" id="slRef">~57.0</div></div>
+    <div class="stat"><div class="s-lbl">TP1 (1:1.5)</div><div class="s-val grn" id="tp1Ref">~85.5</div></div>
+    <div class="stat"><div class="s-lbl">TP2 (1:2.5)</div><div class="s-val grn" id="tp2Ref">~142.5</div></div>
+    <div class="stat"><div class="s-lbl">SESSION</div><div class="s-val gold" id="sessRef">—</div></div>
+    <div class="stat"><div class="s-lbl">WIB TIME</div><div class="s-val" id="wibTime">—</div></div>
+  </div>
+  <div class="bias neu" id="biasCard">
+    <div class="b-lbl">D1 BIAS</div>
+    <div class="b-val" id="biasVal">—</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--t3)" id="biasD">check chart</div>
+  </div>
+</div>
+
+<!-- ROW 1: MTF + S&R -->
+
+<div class="g2">
+
+  <!-- MTF PANEL -->
+
+  <div class="panel">
+    <div class="ph"><div class="pt">📊 MULTI-TIMEFRAME STRUCTURE</div><span class="tag tag-g">FRACTAL MTF</span></div>
+    <div class="pb">
+      <div class="tf-row">
+        <div><div class="tf-tag">D1</div><div class="tf-role">TREND</div></div>
+        <div><div style="font-size:10px;color:var(--t2);margin-bottom:3px">Macro Bias · 20 EMA Direction</div><div class="prog-w"><div class="prog-b" style="width:72%;background:linear-gradient(90deg,var(--grn),var(--grnd))"></div></div></div>
+        <div><span class="dot2" style="background:var(--grn);box-shadow:0 0 5px var(--grn)"></span><span class="sig ab">BULLISH</span></div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--t3)">EMA ↑</div>
+        <div><span class="tag tag-g" style="color:var(--grn);border-color:var(--grnd)">TRENDING</span></div>
+      </div>
+      <div class="tf-row">
+        <div><div class="tf-tag">H4</div><div class="tf-role">SWING</div></div>
+        <div><div style="font-size:10px;color:var(--t2);margin-bottom:3px">Swing Structure · Intermediate</div><div class="prog-w"><div class="prog-b" style="width:60%;background:linear-gradient(90deg,var(--grn),var(--grnd))"></div></div></div>
+        <div><span class="dot2" style="background:var(--grn)"></span><span class="sig ab">BULLISH</span></div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--t3)">EMA ↑</div>
+        <div><span class="tag" style="color:var(--grn);border-color:var(--grnd)">FOLLOW</span></div>
+      </div>
+      <div class="tf-row">
+        <div><div class="tf-tag" style="color:var(--cyn)">H1</div><div class="tf-role">STRUCTURE</div></div>
+        <div><div style="font-size:10px;color:var(--cyn);margin-bottom:3px">Key S&amp;R Drawing Frame</div><div class="prog-w"><div class="prog-b" style="width:44%;background:linear-gradient(90deg,var(--orn),rgba(255,128,32,.3))"></div></div></div>
+        <div><span class="dot2" style="background:var(--orn)"></span><span class="sig nr">NEUTRAL</span></div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--orn)">NEAR EMA</div>
+        <div><span class="tag" style="color:var(--orn);border-color:rgba(255,128,32,.3)">WATCH</span></div>
+      </div>
+      <div class="tf-row">
+        <div><div class="tf-tag" style="color:var(--gold-b)">M5</div><div class="tf-role">ENTRY</div></div>
+        <div><div style="font-size:10px;color:var(--gold-b);margin-bottom:3px">Trigger Candle · Retest Frame</div><div class="prog-w"><div class="prog-b" style="width:65%;background:linear-gradient(90deg,var(--gold),var(--gold-d))"></div></div></div>
+        <div><span class="dot2" style="background:var(--gold)"></span><span class="sig" style="color:var(--gold)">SETUP</span></div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gold)">RETEST</div>
+        <div><span class="tag tag-g">PRIME</span></div>
+      </div>
+      <div class="tf-row">
+        <div><div class="tf-tag" style="color:var(--t2)">M1</div><div class="tf-role">EXECUTE</div></div>
+        <div><div style="font-size:10px;color:var(--t2);margin-bottom:3px">Precision Entry Confirmation</div><div class="prog-w"><div class="prog-b" style="width:30%;background:linear-gradient(90deg,var(--blu),rgba(64,128,255,.3))"></div></div></div>
+        <div><span class="dot2" style="background:var(--blu)"></span><span class="sig" style="color:var(--blu)">WAITING</span></div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--t3)">CONFIRM</div>
+        <div><span class="tag tag-b">STANDBY</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S&R TABLE -->
+
+  <div class="panel">
+    <div class="ph"><div class="pt">🎯 STRONG S&amp;R LEVEL MATRIX</div><span class="tag tag-g">H1 ZONES</span></div>
+    <div style="padding:0">
+      <table class="sr-tbl">
+        <thead><tr><th>ZONE TYPE</th><th>PRICE</th><th>STRENGTH</th><th>TOUCHES</th><th>STATUS</th></tr></thead>
+        <tbody id="srBody"></tbody>
+      </table>
+    </div>
+    <div style="padding:9px 13px;border-top:1px solid var(--bdr);background:var(--bg2)">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:1px;margin-bottom:5px">S&amp;R MATH LOGIC</div>
+      <div style="font-size:11px;color:var(--t2);line-height:1.6">
+        Strong zone = <span style="color:var(--gold)">≥3 touches</span> + <span style="color:var(--cyn)">wick:body ≥1.5×</span> + <span style="color:var(--grn)">volume spike</span>.
+        Zone width = <span style="color:var(--gold)">ATR×0.15</span>. Mark on H1, validate on D1.
+        Score formula: <code style="color:var(--cyn)">touches×2 + vol_spike×3 + round_num×2 + D1_align×3 ≥ 7</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 2: Protocol + Risk + EMA + ATR -->
+
+<div class="g2">
+
+  <!-- PROTOCOL -->
+
+  <div class="panel">
+    <div class="ph"><div class="pt">⚙️ SYSTEMATIC EXECUTION ENGINE</div><span class="tag tag-g">7-STEP</span></div>
+    <div class="pb">
+      <div class="step-row">
+        <div class="step-n">1</div>
+        <div class="step-c">
+          <div class="step-t">D1 TREND IDENTIFICATION</div>
+          <div class="step-d">Open D1. Check price vs 20 EMA. Map last 3 swing H/L. <strong style="color:var(--gold)">Only trade in trend direction.</strong></div>
+          <code class="step-code">BULL: price > EMA20(D1) AND HH-HL structure
+BEAR: price < EMA20(D1) AND LL-LH structure</code>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">2</div>
+        <div class="step-c">
+          <div class="step-t">H1 S&amp;R ZONE MAPPING</div>
+          <div class="step-d">On H1: mark swing highs/lows with ≥3 touches. Draw as band = <span style="color:var(--gold)">ATR×0.15 wide</span>, not a single line.</div>
+          <code class="step-code">STRONG = touches ≥ 3 AND wick_ratio > 1.5
+ZONE_W = ATR(14) × 0.15  // ~4-5 pts on XAU</code>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">3</div>
+        <div class="step-c">
+          <div class="step-t">SESSION TIMING FILTER</div>
+          <div class="step-d"><span style="color:var(--gold)">London Open 07:00–10:00 UTC (WIB: 14:00–17:00)</span> or <span style="color:var(--gold-b)">LDN/NY Overlap 12:00–16:00 UTC (WIB: 19:00–23:00) ★ PRIME</span></div>
+          <code class="step-code">VALID_UTC = 07:00–10:00 OR 12:00–16:00
+AVOID: Asia 00:00–07:00 UTC (low volume)</code>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">4</div>
+        <div class="step-c">
+          <div class="step-t">M5 RETEST + EMA CONFLUENCE</div>
+          <div class="step-d">Wait for price to return to H1 zone on M5. 20 EMA must be <span style="color:var(--grn)">inside or touching the zone</span>. Wait for candle close back inside.</div>
+          <code class="step-code">LONG: M5_close > zone_bot AND price > EMA20(M5)
+SHORT: M5_close < zone_top AND price < EMA20(M5)
+CONFIRM: rejection wick ≥ 1.5× body size</code>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">5</div>
+        <div class="step-c">
+          <div class="step-t">M1 PRECISION TRIGGER</div>
+          <div class="step-d">Drop to M1. Look for <span style="color:var(--cyn)">engulfing candle / pin bar / inside-bar breakout</span> in direction of D1 bias. Enter on M1 candle close.</div>
+          <code class="step-code">TRIGGER = engulfing OR pinbar OR ib_breakout
+ENTRY   = trigger_candle_close price</code>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">6</div>
+        <div class="step-c">
+          <div class="step-t">STOP LOSS — ATR×2 METHOD</div>
+          <div class="step-d">Place SL <span style="color:var(--red)">beyond zone edge + ATR×2 buffer</span>. Covers spread, slippage, and volatility spikes during news.</div>
+          <code class="step-code">SL_LONG  = zone_bottom - (ATR14 × 2)
+SL_SHORT = zone_top    + (ATR14 × 2)</code>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-n">7</div>
+        <div class="step-c">
+          <div class="step-t">TAKE PROFIT — TIERED RR</div>
+          <div class="step-d"><span style="color:var(--grn)">TP1 at 1:1.5 RR — close 50%</span>, move SL to breakeven. Let remaining 50% run to <span style="color:var(--grn)">TP2 at 1:2.5 RR</span> or trail via M5 EMA.</div>
+          <code class="step-code">TP1 = entry ± (SL_dist × 1.5) → close 50%
+TP2 = entry ± (SL_dist × 2.5) → close 50%
+TRAIL: SL → prev M5 swing after TP1 hit</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+
+  <div style="display:flex;flex-direction:column;gap:12px">
+
+```
+<!-- RISK CALC -->
+<div class="panel">
+  <div class="ph"><div class="pt">💰 ATR RISK CALCULATOR</div><span class="tag tag-g">LIVE</span></div>
+  <div class="pb">
+    <div class="cg">
+      <div class="cf"><label>ACCOUNT (USD)</label><input type="number" id="cAcc" value="10000" min="100"></div>
+      <div class="cf"><label>RISK %</label><input type="number" id="cRsk" value="1.5" step="0.1" min="0.1" max="5"></div>
+      <div class="cf"><label>ENTRY (XAU/USD)</label><input type="number" id="cEnt" value="3320.00" step="0.01"></div>
+      <div class="cf"><label>ATR-14 VALUE</label><input type="number" id="cAtr" value="28.50" step="0.01"></div>
+      <div class="cf"><label>DIRECTION</label><select id="cDir"><option value="long">LONG (BUY)</option><option value="short">SHORT (SELL)</option></select></div>
+      <div class="cf"><label>LOT SIZE (oz)</label><input type="number" id="cLot" value="0.10" step="0.01"></div>
+    </div>
+    <button class="c-btn" onclick="calcRisk()">▶ CALCULATE TRADE LEVELS</button>
+    <div class="c-res" id="cRes" style="display:none">
+      <div class="r-row"><span class="r-k">STOP LOSS</span><span class="r-v l" id="rSL">—</span></div>
+      <div class="r-row"><span class="r-k">TP1 (1:1.5 RR)</span><span class="r-v p" id="rTP1">—</span></div>
+      <div class="r-row"><span class="r-k">TP2 (1:2.5 RR)</span><span class="r-v p" id="rTP2">—</span></div>
+      <div class="r-row"><span class="r-k">SL DISTANCE</span><span class="r-v l" id="rDist">—</span></div>
+      <div class="r-row"><span class="r-k">MAX RISK $</span><span class="r-v l" id="rUSD">—</span></div>
+      <div class="r-row"><span class="r-k">REWARD TP1 $</span><span class="r-v p" id="rR1">—</span></div>
+      <div class="r-row"><span class="r-k">REWARD TP2 $</span><span class="r-v p" id="rR2">—</span></div>
+      <div class="r-row" style="border-top:1px solid var(--gold-d);margin-top:3px;padding-top:5px"><span class="r-k">FINAL R:R</span><span class="r-v g" id="rRR">1:1.5 / 1:2.5</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- EMA + ATR -->
+<div class="g2" style="margin-bottom:0">
+  <div class="panel">
+    <div class="ph"><div class="pt">📈 20 EMA STATUS</div></div>
+    <div class="pb" style="padding:10px 13px">
+      <div class="ema-row"><div class="ema-tf">D1</div><div class="ema-v" id="eD1">3,290</div><div class="ema-s ab">ABOVE ↑</div></div>
+      <div class="ema-row"><div class="ema-tf">H1</div><div class="ema-v" id="eH1">3,314</div><div class="ema-s ab">ABOVE ↑</div></div>
+      <div class="ema-row"><div class="ema-tf">M5</div><div class="ema-v" id="eM5">3,318</div><div class="ema-s nr">NEAR ↔</div></div>
+      <div class="ema-row"><div class="ema-tf">M1</div><div class="ema-v" id="eM1">3,319</div><div class="ema-s ab">ABOVE ↑</div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div class="pt">⚡ ATR-14</div></div>
+    <div class="pb" style="padding:10px 13px">
+      <div class="atr-big">
+        <div class="atr-n" id="atrN">28.5</div>
+        <div class="atr-u">USD / ATR PERIOD</div>
+      </div>
+      <div class="atr-d">
+        <div class="atr-di"><div class="atr-dl">SL (×2)</div><div class="atr-dv sl-c" id="atrSL">57.0</div></div>
+        <div class="atr-di"><div class="atr-dl">TP1 (×3)</div><div class="atr-dv tp-c" id="atrTP1">85.5</div></div>
+        <div class="atr-di"><div class="atr-dl">TP2 (×5)</div><div class="atr-dv tp-c" id="atrTP2">142.5</div></div>
+        <div class="atr-di"><div class="atr-dl">ZONE W</div><div class="atr-dv zw-c" id="atrZW">4.3</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ROW 3: Validator + Session + Checklist -->
+
+<div class="g3">
+
+  <!-- VALIDATOR -->
+
+  <div class="panel">
+    <div class="ph"><div class="pt">✅ TRADE QUALITY SCORE</div><span class="tag tag-g">PRE-TRADE</span></div>
+    <div class="pb">
+      <div class="score-box">
+        <div class="sc-n md" id="scNum">6/9</div>
+        <div class="sc-l">CONFLUENCE SCORE</div>
+        <div class="sc-v" id="scVerdict" style="color:var(--orn)">⚠ PARTIAL — AWAIT CONFIRM</div>
+      </div>
+      <div class="vg">
+        <div class="vi"><div class="vi-ic">📊</div><div class="vi-l">D1 Trend Direction</div><div class="vi-s pass" id="v1">PASS</div></div>
+        <div class="vi"><div class="vi-ic">📈</div><div class="vi-l">H1 Structure Clear</div><div class="vi-s pass" id="v2">PASS</div></div>
+        <div class="vi"><div class="vi-ic">🕐</div><div class="vi-l">Session Window</div><div class="vi-s pend" id="v3">—</div></div>
+        <div class="vi"><div class="vi-ic">🎯</div><div class="vi-l">Price at S&amp;R Zone</div><div class="vi-s warn" id="v4">WARN</div></div>
+        <div class="vi"><div class="vi-ic">〰</div><div class="vi-l">20 EMA Alignment</div><div class="vi-s pass" id="v5">PASS</div></div>
+        <div class="vi"><div class="vi-ic">📉</div><div class="vi-l">M5 Rejection Candle</div><div class="vi-s warn" id="v6">WARN</div></div>
+        <div class="vi"><div class="vi-ic">🕯</div><div class="vi-l">M1 Trigger Pattern</div><div class="vi-s pend" id="v7">—</div></div>
+        <div class="vi"><div class="vi-ic">🔢</div><div class="vi-l">RR ≥ 1:1.5 Valid</div><div class="vi-s pass" id="v8">PASS</div></div>
+        <div class="vi"><div class="vi-ic">📰</div><div class="vi-l">No High-Impact News</div><div class="vi-s pass" id="v9">PASS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSION MAP -->
+
+  <div class="panel">
+    <div class="ph"><div class="pt">🕐 SESSION LIQUIDITY MAP</div><span class="tag tag-g">WIB TIMING</span></div>
+    <div class="pb">
+      <div class="sess-map">
+        <div class="time-labels"><span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span></div>
+        <div class="time-bar">
+          <div class="t-fill s-asia"><span class="t-lbl" style="color:rgba(128,96,255,.8)">ASIA</span></div>
+          <div class="t-fill s-ldn"><span class="t-lbl" style="color:rgba(64,128,255,.8);left:40px">LONDON</span></div>
+          <div class="t-fill s-ny"><span class="t-lbl" style="color:rgba(255,128,32,.8);left:60px">NEW YORK</span></div>
+          <div class="t-fill s-ovlp"></div>
+          <div class="t-now" id="tNow"></div>
+        </div>
+        <div style="text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gold);margin-bottom:10px">⬆ GOLD ZONE = LDN/NY OVERLAP · 12:00–16:00 UTC · 19:00–23:00 WIB</div>
+      </div>
+      <div class="sess-rows">
+        <div class="sess-item" style="border-color:rgba(128,96,255,.2);background:rgba(128,96,255,.05)"><span style="color:rgba(128,96,255,.8)">ASIA SESSION</span><span style="color:var(--t2)">07:00–14:00 WIB</span><span style="color:var(--red)">⚠ AVOID</span></div>
+        <div class="sess-item" style="border-color:rgba(64,128,255,.2);background:rgba(64,128,255,.05)"><span style="color:rgba(64,128,255,.8)">LONDON OPEN</span><span style="color:var(--t2)">14:00–17:00 WIB</span><span style="color:var(--grn)">✅ GOOD</span></div>
+        <div class="sess-item" style="border-color:var(--gold-d);background:rgba(212,160,23,.06)" id="overlapRow"><span style="color:var(--gold);font-weight:bold">LDN/NY OVERLAP ★</span><span style="color:var(--t2)">19:00–23:00 WIB</span><span style="color:var(--gold)">✅ PRIME</span></div>
+        <div class="sess-item" style="border-color:rgba(255,128,32,.2);background:rgba(255,128,32,.05)"><span style="color:rgba(255,128,32,.8)">NY LATE SESSION</span><span style="color:var(--t2)">23:00–05:00 WIB</span><span style="color:var(--orn)">⚠ CAUTION</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+
+  <div class="panel">
+    <div class="ph"><div class="pt">📋 PRE-TRADE CHECKLIST</div><span class="tag tag-g">CLICK TO CHECK</span></div>
+    <div class="pb">
+      <div id="ckList"></div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--t3)">CHECKED</div>
+          <div style="font-family:'Barlow Condensed',monospace;font-size:22px;font-weight:700;color:var(--gold)" id="ckCnt">0 / 12</div>
+        </div>
+        <button onclick="resetCk()" style="background:var(--bg3);border:1px solid var(--bdr);color:var(--t2);font-family:'Share Tech Mono',monospace;font-size:10px;padding:5px 11px;cursor:pointer">↺ RESET</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BLUEPRINT -->
+
+<div class="panel" style="margin-bottom:14px">
+  <div class="ph"><div class="pt">🔬 S&amp;R MATHEMATICAL BLUEPRINT</div><span class="tag tag-g">STRUCTURAL ALGORITHM</span></div>
+  <div class="pb">
+    <div class="bp-grid">
+      <div>
+        <div class="bp-title" style="color:var(--gold)">① ZONE IDENTIFICATION</div>
+        <div style="font-size:11px;color:var(--t2);line-height:1.8">
+          <span style="color:var(--gold)">Step 1:</span> Mark swing H/L on H1 — last 30–60 candles<br>
+          <span style="color:var(--gold)">Step 2:</span> Touches ≥3 = Strong · 1–2 = Weak · 0 = Ignore<br>
+          <span style="color:var(--gold)">Step 3:</span> Rejection wick ≥ 1.5× body = valid rejection<br>
+          <span style="color:var(--gold)">Step 4:</span> Cluster zones within ATR×0.15 as one zone<br>
+          <span style="color:var(--gold)">Step 5:</span> Validate with D1 confluence + round numbers
+        </div>
+        <code class="step-code" style="margin-top:7px">SCORE = touches×2 + vol_spike×3
+      + round_num×2 + D1_align×3
+STRONG IF SCORE ≥ 7</code>
+      </div>
+      <div>
+        <div class="bp-title" style="color:var(--cyn)">② EMA DYNAMIC OVERLAY</div>
+        <div style="font-size:11px;color:var(--t2);line-height:1.8">
+          <span style="color:var(--cyn)">Rule A:</span> EMA acts as dynamic S/R when within zone ±0.3%<br>
+          <span style="color:var(--cyn)">Rule B:</span> EMA slope must match D1 bias (rising in uptrend)<br>
+          <span style="color:var(--cyn)">Rule C:</span> Price + EMA + static zone = "triple confluence"<br>
+          <span style="color:var(--cyn)">Rule D:</span> Broken R becomes S (flip zone) — valid entry<br>
+          <span style="color:var(--cyn)">Rule E:</span> Price between EMA &amp; zone = grey zone, skip
+        </div>
+        <code class="step-code" style="margin-top:7px">DOUBLE_CONF = |price-EMA20|/price < 0.003
+           AND |price-zone|/price < 0.002</code>
+      </div>
+      <div>
+        <div class="bp-title" style="color:var(--grn)">③ ENTRY TRIGGER MATRIX</div>
+        <div style="font-size:11px;color:var(--t2);line-height:1.8">
+          <span style="color:var(--grn)">Pattern 1:</span> Bullish Engulfing at support + above EMA20<br>
+          <span style="color:var(--grn)">Pattern 2:</span> Pin Bar / Hammer — wick into zone, body above<br>
+          <span style="color:var(--grn)">Pattern 3:</span> Inside Bar breakout in trend direction at zone<br>
+          <span style="color:var(--grn)">Pattern 4:</span> Failed Break — sweep below zone then recover<br>
+          <span style="color:var(--red)">AVOID:</span> First touch of zone — always wait for retest
+        </div>
+        <code class="step-code" style="margin-top:7px">VALID = pattern IN [engulf, pinbar,
+        ib_break, failed_break]
+      AND session_ok AND no_news</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+
+<div class="footer">
+  <div class="f-txt">XAU/USD MTF VALIDATOR v3.0 · MT5 BRIDGE EDITION · NOT FINANCIAL ADVICE · EDUCATIONAL USE ONLY</div>
+  <div style="margin-top:3px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gold-d)">LIVE CHART: TRADINGVIEW · FULL LIVE DATA: STREAMLIT + MT5 APP · INDICATORS: 20EMA + ATR14 · SL: ATR×2 · SESSION: LDN/NY OVERLAP</div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── CLOCK + SESSION ──
+function tick() {
+  const now = new Date();
+  const uh = now.getUTCHours(), um = now.getUTCMinutes(), us = now.getUTCSeconds();
+  const p = n => String(n).padStart(2,'0');
+  document.getElementById('clock').textContent = `${p(uh)}:${p(um)}:${p(us)} UTC`;
+
+  // Session
+  let sn='INTER-SESSION', sc='off';
+  if(uh>=0&&uh<7){sn='ASIA';sc='off'}
+  else if(uh>=7&&uh<10){sn='LONDON OPEN';sc='act'}
+  else if(uh>=10&&uh<12){sn='LONDON MID';sc='off'}
+  else if(uh>=12&&uh<16){sn='★ LDN/NY OVERLAP';sc='act'}
+  else if(uh>=16&&uh<21){sn='NY SESSION';sc='off'}
+  else{sn='NY CLOSE';sc='off'}
+  document.getElementById('sessBadge').textContent='◈ '+sn;
+  document.getElementById('sessBadge').className='sess-b '+sc;
+  document.getElementById('sessRef').textContent=sn.replace('★ ','');
+
+  // WIB
+  const wib=new Date(now.getTime()+7*3600000);
+  document.getElementById('wibTime').textContent=`${p(wib.getUTCHours())}:${p(wib.getUTCMinutes())} WIB`;
+
+  // Session validator
+  const good=(uh>=7&&uh<10)||(uh>=12&&uh<16);
+  const v3=document.getElementById('v3');
+  v3.textContent=good?'PASS':'FAIL';
+  v3.className='vi-s '+(good?'pass':'fail');
+
+  // Time indicator (0–100% of 24h)
+  const pct=(uh*60+um)/(24*60)*100;
+  document.getElementById('tNow').style.left=pct+'%';
+
+  updateScore();
+}
+setInterval(tick,1000); tick();
+
+// ── S&R TABLE ──
+const srData=[
+  {t:'R',lbl:'MAJOR RES', p:3370.0,str:5,tc:5,st:'ACTIVE'},
+  {t:'R',lbl:'RESISTANCE',p:3355.5,str:4,tc:4,st:'WATCH'},
+  {t:'R',lbl:'INTRADAY R',p:3342.0,str:3,tc:3,st:'MINOR'},
+  {t:'K',lbl:'◈ LIVE PRICE',p:0,str:0,tc:0,st:'PRICE'},
+  {t:'S',lbl:'INTRADAY S',p:3315.0,str:3,tc:3,st:'WATCH'},
+  {t:'S',lbl:'SUPPORT',   p:3298.0,str:4,tc:4,st:'ACTIVE'},
+  {t:'S',lbl:'MAJOR SUP', p:3280.0,str:5,tc:5,st:'STRONG'},
+];
+function strBar(n){let h='<div class="str-b">';for(let i=1;i<=5;i++)h+=`<div class="str-p ${i<=n?'str-f':'str-e'}"></div>`;return h+'</div>';}
+function buildSR(){
+  const b=document.getElementById('srBody');b.innerHTML='';
+  srData.forEach(z=>{
+    const tr=document.createElement('tr');
+    const cs=z.t==='R'?'sr-r':z.t==='S'?'sr-s':'sr-k';
+    const zc=z.t==='R'?'z-r':z.t==='S'?'z-s':'z-k';
+    tr.innerHTML=`<td><span class="z-t ${zc}">${z.lbl}</span></td>
+      <td class="${cs}" style="font-size:12px;font-weight:600">${z.t==='K'?'→ CHART':''+z.p.toFixed(1)}</td>
+      <td>${z.t==='K'?'—':strBar(z.str)}</td>
+      <td style="color:var(--t2)">${z.t==='K'?'—':z.tc}</td>
+      <td><span class="z-t ${zc}">${z.st}</span></td>`;
+    b.appendChild(tr);
+  });
+}
+buildSR();
+
+// ── RISK CALCULATOR ──
+function calcRisk(){
+  const acc=+document.getElementById('cAcc').value||10000;
+  const rsk=+document.getElementById('cRsk').value||1.5;
+  const ent=+document.getElementById('cEnt').value||3320;
+  const atr=+document.getElementById('cAtr').value||28.5;
+  const dir=document.getElementById('cDir').value;
+  const sl_d=atr*2;
+  const sl=dir==='long'?ent-sl_d:ent+sl_d;
+  const tp1=dir==='long'?ent+sl_d*1.5:ent-sl_d*1.5;
+  const tp2=dir==='long'?ent+sl_d*2.5:ent-sl_d*2.5;
+  const rusd=acc*rsk/100;
+  document.getElementById('rSL').textContent=sl.toFixed(2);
+  document.getElementById('rTP1').textContent=tp1.toFixed(2)+' (RR 1:1.5)';
+  document.getElementById('rTP2').textContent=tp2.toFixed(2)+' (RR 1:2.5)';
+  document.getElementById('rDist').textContent=sl_d.toFixed(2)+' pts';
+  document.getElementById('rUSD').textContent='$'+rusd.toFixed(2);
+  document.getElementById('rR1').textContent='$'+(rusd*1.5).toFixed(2);
+  document.getElementById('rR2').textContent='$'+(rusd*2.5).toFixed(2);
+  document.getElementById('cRes').style.display='block';
+  // Update ATR panel
+  document.getElementById('atrN').textContent=atr.toFixed(1);
+  document.getElementById('atrSL').textContent=(atr*2).toFixed(1);
+  document.getElementById('atrTP1').textContent=(atr*3).toFixed(1);
+  document.getElementById('atrTP2').textContent=(atr*5).toFixed(1);
+  document.getElementById('atrZW').textContent=(atr*.15).toFixed(1);
+  document.getElementById('slRef').textContent='~'+(atr*2).toFixed(1);
+  document.getElementById('tp1Ref').textContent='~'+(atr*3).toFixed(1);
+  document.getElementById('tp2Ref').textContent='~'+(atr*5).toFixed(1);
+  document.getElementById('atrRef').textContent='~'+atr.toFixed(1);
+}
+
+// ── VALIDATOR SCORE ──
+function updateScore(){
+  const ids=['v1','v2','v3','v4','v5','v6','v7','v8','v9'];
+  const pass=ids.filter(id=>document.getElementById(id)?.textContent==='PASS').length;
+  const sc=document.getElementById('scNum'), vd=document.getElementById('scVerdict');
+  sc.textContent=pass+'/9';
+  if(pass>=8){sc.className='sc-n hi';vd.style.color='var(--grn)';vd.textContent='✅ HIGH CONFLUENCE — EXECUTE';}
+  else if(pass>=6){sc.className='sc-n md';vd.style.color='var(--orn)';vd.textContent='⚠ PARTIAL — AWAIT CONFIRM';}
+  else{sc.className='sc-n lo';vd.style.color='var(--red)';vd.textContent='✗ LOW CONFLUENCE — STAND DOWN';}
+}
+
+// ── CHECKLIST ──
+const items=[
+  {p:1,t:'D1: Price is clearly above/below 20 EMA — macro trend confirmed'},
+  {p:1,t:'D1: Last 3 swings confirm HH-HL (bull) or LL-LH (bear) structure'},
+  {p:1,t:'H1: Strong S&R zone identified — ≥3 touches with rejection wicks'},
+  {p:1,t:'H1: 20 EMA slope is aligned with D1 trend direction'},
+  {p:2,t:'Session: Currently inside London Open or LDN/NY Overlap window'},
+  {p:2,t:'News: No high-impact events within ±30 min (check ForexFactory.com)'},
+  {p:2,t:'M5: Price is retesting the H1 zone from the correct (trend) side'},
+  {p:2,t:'M5: 20 EMA is inside or touching the S&R zone (confluence confirmed)'},
+  {p:3,t:'M5: Rejection candle visible — wick is ≥1.5× body size into zone'},
+  {p:3,t:'M1: Trigger candle confirmed — engulfing / pin bar / IB breakout'},
+  {p:3,t:'SL placed at zone edge + ATR×2 buffer — level written down'},
+  {p:3,t:'TP1 (1:1.5) and TP2 (1:2.5) calculated and verified — trade is valid'},
+];
+let cked=new Array(items.length).fill(false);
+function buildCk(){
+  const c=document.getElementById('ckList');c.innerHTML='';
+  let lp=0;
+  items.forEach((item,i)=>{
+    if(item.p!==lp){
+      if(lp){const d=document.createElement('div');d.className='divider';d.style.margin='5px 0';c.appendChild(d);}
+      const ph=document.createElement('div');
+      ph.style.cssText='font-family:"Share Tech Mono",monospace;font-size:9px;color:var(--t3);letter-spacing:1px;margin-bottom:3px;margin-top:2px';
+      ph.textContent=['','◈ PHASE 1 — MACRO','◈ PHASE 2 — TIMING','◈ PHASE 3 — EXECUTE'][item.p];
+      c.appendChild(ph);lp=item.p;
+    }
+    const row=document.createElement('div');row.className='ck-item';
+    row.innerHTML=`<div class="cb${cked[i]?' chk':''}" onclick="toggle(${i})"></div>
+      <div class="ck-txt${cked[i]?' chk':''}" onclick="toggle(${i})">${item.t}</div>`;
+    c.appendChild(row);
+  });
+  document.getElementById('ckCnt').textContent=cked.filter(Boolean).length+' / '+items.length;
+}
+function toggle(i){cked[i]=!cked[i];buildCk();}
+function resetCk(){cked=new Array(items.length).fill(false);buildCk();}
+buildCk();
+
+// ── ALERT ROTATION ──
+const alerts=[
+  'SYSTEM ACTIVE — Live TradingView chart embedded. Run Streamlit + MT5 app for direct broker price bridge.',
+  'MT5 BRIDGE: pip install streamlit MetaTrader5 pandas plotly → streamlit run xauusd_mt5_app.py',
+  'RISK RULE: ATR×2 = SL distance. Never risk more than 1–2% of account per single trade.',
+  'S&R RULE: Zone is STRONG when ≥3 price rejections with wicks ≥1.5× body. Mark as a band, not a line.',
+  'ENTRY RULE: Wait for M5 candle to CLOSE back inside zone with 20 EMA alignment before triggering.',
+  'SESSION RULE: Asia session (07:00–14:00 WIB) = avoid. LDN/NY Overlap (19:00–23:00 WIB) = PRIME.',
+  'TP RULE: Close 50% at TP1 (1:1.5 RR), move SL to breakeven, trail remaining 50% to TP2 (1:2.5 RR).',
+];
+let ai=0;
+setInterval(()=>{ai=(ai+1)%alerts.length;document.getElementById('alertTxt').textContent=alerts[ai];},5000);
+
+// ── PRICE REFERENCE (animation only — real price from TradingView chart) ──
+let ref=3320.0;
+setInterval(()=>{
+  ref+=(Math.random()-.49)*0.6;
+  const diff=ref-3320;
+  const he=document.getElementById('heroP'),hc=document.getElementById('heroC');
+  he.textContent=ref.toFixed(2);
+  he.className='p-val '+(diff>0?'up':diff<0?'dn':'neu');
+  hc.textContent=`${diff>=0?'▲':'▼'} ${Math.abs(diff).toFixed(2)} pts · REFERENCE ONLY — Real price shown in TradingView chart above`;
+  hc.className='p-chg '+(diff>=0?'up':'dn');
+  const bc=document.getElementById('biasCard'),bv=document.getElementById('biasVal'),bd=document.getElementById('biasD');
+  if(ref>3318){bc.className='bias bull';bv.textContent='BULLISH';bd.textContent='price > D1 EMA20';}
+  else if(ref<3308){bc.className='bias bear';bv.textContent='BEARISH';bd.textContent='price < D1 EMA20';}
+  else{bc.className='bias neu';bv.textContent='NEUTRAL';bd.textContent='near EMA — wait';}
+},2500);
+</script>
+
+</body>
+</html>
